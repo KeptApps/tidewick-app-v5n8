@@ -34,6 +34,8 @@ body[data-page=village] #stage{height:clamp(380px,66vh,720px)}
 .stbtn svg{width:22px;height:22px}
 svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:24px;height:24px;flex:none}
 
+@media(min-width:900px){body[data-page=today] #stage{height:clamp(330px,max(50vh,31vw),580px)}}
+body:has(#welcome){overflow:hidden}
 /* nav */
 nav{position:fixed;z-index:20;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}
 nav button{flex:1;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:.8rem;font-weight:700;color:var(--mute);border-radius:12px}
@@ -379,6 +381,7 @@ function pieceSvg(i, cls = '') {
   const [, x, y, f] = PIECES[i], [a, l] = f();
   return [`<g class="pc ${cls}" data-p="${i}" transform="translate(${x} ${y})"><g>${a}</g></g>`, l ? `<g class="pc ${cls}" data-p="${i}" transform="translate(${x} ${y})"><g>${l}</g></g>` : ''];
 }
+let sceneNo = 0;
 function sceneSvg({ n, phase, season, stars = 0, isNew = -1, fall = true }) {
   const L = { s: [], w: [], h: [], f: [] }, lights = [];
   for (let i = 0; i < n; i++) L[PIECES[i][0]].push(i);
@@ -389,7 +392,8 @@ function sceneSvg({ n, phase, season, stars = 0, isNew = -1, fall = true }) {
   if (fall && season != 'summer') for (let i = 0; i < 26; i++) { const x = Math.round(rnd() * 1600), d = (9 + rnd() * 9).toFixed(1), c = season == 'winter' ? '#fff' : season == 'autumn' ? '#e07b2f' : '#f9c6cf'; fl += `<ellipse class="fall" cx="${x}" cy="0" rx="${season == 'winter' ? 3 : 4.5}" ry="3" fill="${c}" style="animation-duration:${d}s;animation-delay:-${(rnd() * 16).toFixed(1)}s"/>`; }
   let ripples = ''; for (let i = 0; i < 20; i++) { const x = 380 + rnd() * 560, y = 356 + rnd() * 140, w = 14 + rnd() * 34; ripples += `<path d="M${x | 0} ${y | 0}h${w | 0}"/>`; }
   const sea = lay('w'), sky = lay('s'), hill = lay('h'), front = lay('f');
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="mw" data-phase="${phase}" data-season="${season}" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Your village, ${n} things have grown so far"><style>${SCENE_CSS}</style>
+  const no = ++sceneNo;
+  return (`<svg xmlns="http://www.w3.org/2000/svg" class="mw" data-phase="${phase}" data-season="${season}" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Your village, ${n} things have grown so far"><style>${SCENE_CSS}</style>
 <defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea1)"/><stop offset="1" style="stop-color:var(--sea2)"/></linearGradient><radialGradient id="gg"><stop offset="0" stop-color="#ffe3a0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffcf6a" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient><linearGradient id="gb"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".6"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient></defs>
 <rect width="1600" height="350" fill="url(#gs)"/>
 <g class="orb"><circle cx="1130" cy="215" r="60" fill="var(--sun)" opacity=".25"/><circle cx="1130" cy="215" r="40" fill="var(--sun)"/></g>
@@ -407,7 +411,7 @@ ${hill}
 ${front}
 <rect width="1600" height="700" style="fill:var(--shadec);opacity:var(--shade);transition:opacity 1.2s" pointer-events="none" class="shade"/>
 <g class="stars" fill="#fff">${st}</g><g class="moon"><circle cx="1040" cy="235" r="90" fill="url(#gg)" opacity=".35"/><path d="M1050 202a34 34 0 1 0 24 52a29 29 0 0 1 -24 -52z" fill="#fff4d2"/></g>
-<g class="lit">${lights.join('')}</g>${fl}</svg>`;
+<g class="lit">${lights.join('')}</g>${fl}</svg>`).replace(/url\(#(g[swgb])\)/g, `url(#$1${no})`).replace(/id="(g[swgb])"/g, `id="$1${no}"`);
 }
 const stickerSvg = i => { const [a, l] = PIECES[i][3](); return `<svg viewBox="-80 -165 160 185" aria-hidden="true"><g style="--leaf:#5c9a45;--leaf2:#79b556;--pine:#2f6b52;--bloom:#d2543a;--snow:0" class="stk">${a}</g></svg>`; };
 
